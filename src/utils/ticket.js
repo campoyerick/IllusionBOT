@@ -598,7 +598,7 @@ async function showEditModal(interaction) {
 
 async function submitEditModal(interaction) {
   await ackComponent(interaction);
-  db.setTicketPanel(interaction.guild.id, {
+  await db.setTicketPanel(interaction.guild.id, {
     title: interaction.fields.getTextInputValue('title').trim() || 'Suporte',
     description: interaction.fields.getTextInputValue('description').trim(),
     placeholder:
@@ -709,7 +709,7 @@ async function handleChannelSelect(interaction) {
     );
   }
 
-  db.setTicketField(interaction.guild.id, map[action], interaction.values[0]);
+  await db.setTicketField(interaction.guild.id, map[action], interaction.values[0]);
   await refreshAdminPanel(interaction, interaction.guild);
   return true;
 }
@@ -727,7 +727,7 @@ async function handleRoleSelect(interaction) {
     );
   }
 
-  db.setTicketField(interaction.guild.id, 'staffRoleId', interaction.values[0]);
+  await db.setTicketField(interaction.guild.id, 'staffRoleId', interaction.values[0]);
   await refreshAdminPanel(interaction, interaction.guild);
   return true;
 }

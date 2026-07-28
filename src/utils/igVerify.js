@@ -764,7 +764,7 @@ async function showEditModal(interaction) {
 
 async function submitEditModal(interaction) {
   await ackComponent(interaction);
-  db.setIgVerifyPanel(interaction.guild.id, {
+  await db.setIgVerifyPanel(interaction.guild.id, {
     title: interaction.fields.getTextInputValue('title').trim() || 'Verificação',
     description: interaction.fields.getTextInputValue('description').trim(),
     placeholder:
@@ -849,7 +849,7 @@ async function handleChannelSelect(interaction) {
     );
   }
 
-  db.setIgVerifyField(interaction.guild.id, map[action], interaction.values[0]);
+  await db.setIgVerifyField(interaction.guild.id, map[action], interaction.values[0]);
   await refreshVerifyAdminPanel(interaction, interaction.guild);
   return true;
 }
@@ -894,7 +894,7 @@ async function handleRoleSelect(interaction) {
   const key = parts[2];
   if (key !== 'verifiedRoleId' && key !== 'verifierRoleId') return true;
 
-  db.setIgVerifyField(interaction.guild.id, key, interaction.values[0]);
+  await db.setIgVerifyField(interaction.guild.id, key, interaction.values[0]);
   await interaction.update({
     embeds: [embeds.success(`Cargo atualizado: <@&${interaction.values[0]}>.`)],
     components: [],

@@ -12,7 +12,6 @@
     "smoke:db": "node scripts/smoke-db.js",
     "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
     "prisma:push": "prisma db push --schema=prisma/schema.prisma",
-    "dev:panel": "npm --prefix panel run dev",
     "postinstall": "prisma generate --schema=prisma/schema.prisma"
   },
   "engines": {

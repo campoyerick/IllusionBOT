@@ -6,7 +6,7 @@
  */
 
 const mysql = require('./mysql');
-const { state, save, flush, flushAsync, syncFromMysqlIfNeeded } = mysql;
+const { state, save, flush, flushAsync } = mysql;
 
 async function load() {
   await mysql.load();
@@ -406,7 +406,7 @@ function getIgVerify(guildId) {
 
 function setIgVerifyField(guildId, key, value) {
   getIgVerify(guildId)[key] = value;
-  save();
+  return flush(); // config crítica — grava na hora
 }
 
 function setIgVerifyPanel(guildId, fields) {
@@ -414,7 +414,7 @@ function setIgVerifyPanel(guildId, fields) {
   for (const k of Object.keys(DEFAULT_IG_VERIFY_PANEL)) {
     if (fields[k] !== undefined) v.panel[k] = fields[k];
   }
-  save();
+  return flush();
 }
 
 function nextIgVerifyNumber(guildId) {
@@ -489,7 +489,7 @@ function setIgChannel(guildId, kindOrChannelId, maybeChannelId) {
     ig.webhooks[kind] = null;
   }
   ig[field] = channelId;
-  save();
+  return flush(); // config crítica — grava na hora
 }
 
 function getIgWebhook(guildId, kind) {
@@ -804,7 +804,7 @@ function getTicket(guildId) {
 
 function setTicketField(guildId, key, value) {
   getTicket(guildId)[key] = value;
-  save();
+  return flush(); // config crítica — grava na hora
 }
 
 function setTicketPanel(guildId, fields) {
@@ -812,7 +812,7 @@ function setTicketPanel(guildId, fields) {
   for (const k of Object.keys(DEFAULT_TICKET_PANEL)) {
     if (k in fields) t.panel[k] = fields[k];
   }
-  save();
+  return flush();
 }
 
 function nextTicketNumber(guildId) {
@@ -906,7 +906,7 @@ function createApplicationTicketStore(storeKey, defaults) {
 
   function setField(guildId, key, value) {
     get(guildId)[key] = value;
-    save();
+    return flush(); // config crítica — grava na hora (evita perder em --watch / sync)
   }
 
   function setPanel(guildId, fields) {
@@ -914,7 +914,7 @@ function createApplicationTicketStore(storeKey, defaults) {
     for (const k of Object.keys(defaultPanel)) {
       if (k in fields) t.panel[k] = fields[k];
     }
-    save();
+    return flush();
   }
 
   function nextNumber(guildId) {
@@ -1295,7 +1295,6 @@ module.exports = {
   load,
   flush,
   flushAsync,
-  syncFromMysqlIfNeeded,
   sanitizeAllRegistrationRoles,
   getGuild,
   isChannelIgnored,

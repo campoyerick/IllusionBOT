@@ -541,7 +541,7 @@ async function handleChannelSelect(interaction) {
     return true;
   }
 
-  db.setIgChannel(interaction.guild.id, kind, channelId);
+  await db.setIgChannel(interaction.guild.id, kind, channelId);
   await interaction.update(instagrammod.buildPanel(interaction.guild));
   return true;
 }

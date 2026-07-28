@@ -611,7 +611,7 @@ function createApplicationTicketSystem(options) {
 
   async function submitEditModal(interaction) {
     await ackComponent(interaction);
-    dbApi.setPanel(interaction.guild.id, {
+    await dbApi.setPanel(interaction.guild.id, {
       title: interaction.fields.getTextInputValue('title').trim() || labels.defaultTitle,
       description: interaction.fields.getTextInputValue('description').trim(),
       image: interaction.fields.getTextInputValue('image').trim() || null,
@@ -728,7 +728,7 @@ function createApplicationTicketSystem(options) {
       );
     }
 
-    dbApi.setField(interaction.guild.id, map[action], interaction.values[0]);
+    await dbApi.setField(interaction.guild.id, map[action], interaction.values[0]);
     await refreshAdminPanel(interaction, interaction.guild);
     return true;
   }
@@ -750,7 +750,7 @@ function createApplicationTicketSystem(options) {
       );
     }
 
-    dbApi.setField(interaction.guild.id, 'staffRoleId', interaction.values[0]);
+    await dbApi.setField(interaction.guild.id, 'staffRoleId', interaction.values[0]);
     await refreshAdminPanel(interaction, interaction.guild);
     return true;
   }

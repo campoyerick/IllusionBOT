@@ -136,25 +136,6 @@ let matcherList = [];
 client.once(Events.ClientReady, async (c) => {
   matcherList = matchers();
 
-  // Aplica overrides salvos pelo painel web (guild_stores.panelSettings).
-  for (const [guildId] of c.guilds.cache) {
-    const settings = db.getGuild(guildId)?.panelSettings;
-    if (!settings || typeof settings !== 'object') continue;
-    if (settings.prefix) config.prefix = String(settings.prefix);
-    if (settings.commandsChannelId) config.commandsChannelId = String(settings.commandsChannelId);
-    if (settings.commandsBypassRoleId) config.commandsBypassRoleId = String(settings.commandsBypassRoleId);
-    if (settings.staffModRoleId) config.staff.modRoleId = String(settings.staffModRoleId);
-    if (settings.staffAdminRoleId) config.staff.adminRoleId = String(settings.staffAdminRoleId);
-    if (settings.registrarRoleId) config.staff.registrarRoleId = String(settings.registrarRoleId);
-    if (settings.vipOuroRoleId) config.vips.ouro = String(settings.vipOuroRoleId);
-    if (settings.vipPrataRoleId) config.vips.prata = String(settings.vipPrataRoleId);
-    if (settings.vipBronzeRoleId) config.vips.bronze = String(settings.vipBronzeRoleId);
-    if (settings.brandName) config.brand.name = String(settings.brandName);
-    if (settings.brandColorHex) config.brand.colorHex = String(settings.brandColorHex);
-    if (settings.brandIcon !== undefined) config.brand.icon = settings.brandIcon || null;
-    console.log(`   Painel: settings aplicados (guild ${guildId}).`);
-  }
-
   const activeCommands = [...client.commandStates.values()]
     .filter((state) => state.enabled)
     .map((state) => state.command.name)
@@ -403,10 +384,6 @@ global.client = client;
 (async () => {
   await db.load();
   banner.show();
-  // Painel web pode alterar o MySQL — sincroniza a cada 15s.
-  setInterval(() => {
-    db.syncFromMysqlIfNeeded().catch(() => {});
-  }, 15_000);
   await client.login(config.token);
 })().catch((err) => {
   banner.showError(`Falha ao iniciar: ${err.message}`);

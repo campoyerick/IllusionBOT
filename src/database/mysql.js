@@ -130,6 +130,10 @@ async function load() {
 }
 
 function flush() {
+  if (writeTimer) {
+    clearTimeout(writeTimer);
+    writeTimer = null;
+  }
   if (!loaded) return persistChain;
   persistChain = persistChain
     .then(async () => {
@@ -149,33 +153,11 @@ async function flushAsync() {
 }
 
 function save() {
-  if (writeTimer) return;
+  if (writeTimer) clearTimeout(writeTimer);
   writeTimer = setTimeout(() => {
     writeTimer = null;
     flush();
   }, 1500);
-}
-
-async function syncFromMysqlIfNeeded() {
-  if (!process.env.DATABASE_URL) return;
-  try {
-    const rows = await prisma.guildStore.findMany();
-    let changed = false;
-    for (const row of rows) {
-      const local = lastKnownVersions.get(row.guildId) || 0;
-      if (row.version > local) {
-        state.guilds[row.guildId] = row.data && typeof row.data === 'object' ? row.data : {};
-        lastKnownVersions.set(row.guildId, row.version);
-        changed = true;
-      }
-    }
-    const profiles = await prisma.igProfile.findMany();
-    for (const k of Object.keys(state.igProfiles)) delete state.igProfiles[k];
-    for (const p of profiles) state.igProfiles[p.userId] = p.handle;
-    if (changed) console.log('[db] Estado sincronizado com o painel (MySQL).');
-  } catch (err) {
-    console.error('[db] syncFromMysqlIfNeeded:', err.message);
-  }
 }
 
 module.exports = {
@@ -185,7 +167,6 @@ module.exports = {
   flush,
   flushAsync,
   save,
-  syncFromMysqlIfNeeded,
   ensureDir,
   DB_FILE,
 };
